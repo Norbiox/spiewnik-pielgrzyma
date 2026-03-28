@@ -5,11 +5,13 @@ import 'package:go_router/go_router.dart';
 class SearchAppBar extends StatefulWidget implements PreferredSizeWidget {
   final ValueChanged<String> onSearchChanged;
   final String hintText;
+  final List<Widget> extraActions;
 
   const SearchAppBar({
     super.key,
     required this.onSearchChanged,
     this.hintText = 'Szukaj',
+    this.extraActions = const [],
   });
 
   @override
@@ -110,6 +112,7 @@ class SearchAppBarState extends State<SearchAppBar> {
           ),
         ),
         actions: [
+          ...widget.extraActions,
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () => context.push('/settings'),

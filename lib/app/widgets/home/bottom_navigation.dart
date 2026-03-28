@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:spiewnik_pielgrzyma/app/providers/custom_lists/provider.dart';
+import 'package:spiewnik_pielgrzyma/app/providers/hymns/provider.dart';
 import 'package:spiewnik_pielgrzyma/app/widgets/custom_lists/page.dart';
 import 'package:spiewnik_pielgrzyma/app/widgets/favorites/page.dart';
 import 'package:spiewnik_pielgrzyma/app/widgets/hymns/page.dart';
 import 'package:spiewnik_pielgrzyma/app/widgets/shared/search_app_bar.dart';
+import 'package:spiewnik_pielgrzyma/settings/grouped_view.dart';
 import 'package:watch_it/watch_it.dart';
 
-class BottomNavigation extends StatefulWidget {
+class BottomNavigation extends WatchingStatefulWidget {
   final int initialIndex;
   const BottomNavigation({super.key, this.initialIndex = 0});
 
@@ -54,8 +56,51 @@ class _BottomNavigationState extends State<BottomNavigation> {
     setState(() => _searchQueries[_currentIndex] = query);
   }
 
+  List<Widget> _buildExtraActions() {
+    if (_currentIndex > 1) return [];
+
+    final groupedViewProvider = GetIt.I<GroupedViewProvider>();
+    final isGrouped = groupedViewProvider.isGrouped(_currentIndex);
+
+    return [
+      IconButton(
+        icon: Icon(isGrouped ? Icons.view_agenda : Icons.view_list),
+        tooltip: isGrouped ? 'Widok listy' : 'Widok grupowany',
+        onPressed: () =>
+            groupedViewProvider.toggleGroupedView(_currentIndex),
+      ),
+      if (isGrouped)
+        IconButton(
+          icon: Icon(groupedViewProvider.hasAnyCollapsed
+              ? Icons.unfold_more
+              : Icons.unfold_less),
+          tooltip: groupedViewProvider.hasAnyCollapsed
+              ? 'Rozwiń wszystkie'
+              : 'Zwiń wszystkie',
+          onPressed: () {
+            if (groupedViewProvider.hasAnyCollapsed) {
+              groupedViewProvider.expandAll();
+            } else {
+              final hymns = GetIt.I<HymnsListProvider>().getAll();
+              final allKeys = <String>[];
+              for (final hymn in hymns) {
+                final gk = GroupedViewProvider.groupKey(hymn.group);
+                final sk = GroupedViewProvider.subgroupKey(hymn.subgroup);
+                if (!allKeys.contains(gk)) allKeys.add(gk);
+                if (!allKeys.contains(sk)) allKeys.add(sk);
+              }
+              groupedViewProvider.collapseAll(allKeys);
+            }
+          },
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
+    final groupedViewProvider = GetIt.I<GroupedViewProvider>();
+    watch(groupedViewProvider);
+
     return PopScope(
         canPop: _currentIndex == 0,
         onPopInvokedWithResult: (didPop, _) {
@@ -68,6 +113,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
             key: _searchAppBarKey,
             onSearchChanged: _onSearchChanged,
             hintText: _hintTexts[_currentIndex],
+            extraActions: _buildExtraActions(),
           ),
           body: PageView(
             controller: _pageController,
