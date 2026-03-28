@@ -392,7 +392,7 @@ class _ConfirmFavoriteRemovalTile extends WatchingWidget {
 
     return SwitchListTile(
       title: const Text('Potwierdzanie usunięcia z ulubionych'),
-      subtitle: const Text('Wyświetlaj dialog potwierdzenia'),
+      subtitle: const Text('Proś o potwierdzenie'),
       value: provider.isEnabled,
       onChanged: (_) => provider.toggle(),
     );
