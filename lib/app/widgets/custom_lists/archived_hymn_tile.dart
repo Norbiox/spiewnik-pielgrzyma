@@ -10,9 +10,10 @@ import 'package:watch_it/watch_it.dart';
 class ArchivedHymnTileWidget extends StatelessWidget {
   final CustomList list;
   final Hymn hymn;
+  final bool locked;
 
   const ArchivedHymnTileWidget(
-      {super.key, required this.list, required this.hymn});
+      {super.key, required this.list, required this.hymn, this.locked = false});
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +26,7 @@ class ArchivedHymnTileWidget extends StatelessWidget {
           color: Theme.of(context).colorScheme.error,
           secondColor: Theme.of(context).colorScheme.onError),
       key: ValueKey('archived-${hymn.id}'),
+      direction: locked ? DismissDirection.none : DismissDirection.horizontal,
       onDismissed: (DismissDirection direction) {
         if (direction == DismissDirection.endToStart) {
           _deleteHymnFromList(context, list, hymn);

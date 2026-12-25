@@ -22,10 +22,11 @@ class CustomListPage extends WatchingWidget {
     final CustomList list = provider.getList(listId);
 
     return StreamBuilder<List<ConnectivityResult>>(
-      stream: Connectivity().onConnectivityChanged,
-      initialData: const <ConnectivityResult>[],
+      // Created once: a new stream on every rebuild would resubscribe.
+      stream: createOnce(_connectivity),
       builder: (context, snapshot) {
-        final offline = snapshot.data!.contains(ConnectivityResult.none);
+        final offline =
+            snapshot.data?.contains(ConnectivityResult.none) ?? false;
         // Private lists are local, so they stay editable with no connection.
         final locked = list.isShared && offline;
 
@@ -39,6 +40,7 @@ class CustomListPage extends WatchingWidget {
                 ),
               Expanded(
                 child: TextField(
+                  readOnly: locked,
                   controller: TextEditingController(text: list.name),
                   decoration: InputDecoration(
                     border: InputBorder.none,
@@ -91,6 +93,12 @@ class CustomListPage extends WatchingWidget {
         );
       },
     );
+  }
+
+  /// The change stream alone does not promise to report the initial state.
+  static Stream<List<ConnectivityResult>> _connectivity() async* {
+    yield await Connectivity().checkConnectivity();
+    yield* Connectivity().onConnectivityChanged;
   }
 
   static const String _shareBase =

@@ -111,6 +111,7 @@ class _CustomListWidgetState extends State<CustomListWidget>
       itemBuilder: (context, index) => HymnTileWidget(
           key: ValueKey('active-${list.hymnsIds[index]}'),
           list: list,
+          locked: widget.locked,
           hymn: hymnsProvider.getHymn(list.hymnsIds[index])),
       onReorder: (oldIndex, newIndex) {
         if (oldIndex < newIndex) newIndex -= 1;
@@ -159,6 +160,7 @@ class _CustomListWidgetState extends State<CustomListWidget>
       itemBuilder: (context, index) => ArchivedHymnTileWidget(
           key: ValueKey('archived-${list.archivedHymnsIds[index]}'),
           list: list,
+          locked: widget.locked,
           hymn: hymnsProvider.getHymn(list.archivedHymnsIds[index])),
       onReorder: (oldIndex, newIndex) {
         if (oldIndex < newIndex) newIndex -= 1;
