@@ -87,6 +87,7 @@ class _JoinListPageState extends State<JoinListPage> {
       if (!mounted) return;
       router.go('/custom-lists/$id');
     } catch (_) {
+      if (!mounted) return;
       messenger.showSnackBar(
         const SnackBar(content: Text('Nie udało się dodać listy')),
       );
