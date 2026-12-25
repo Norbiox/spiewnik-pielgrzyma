@@ -8,6 +8,9 @@ const String _table = 'shared_lists';
 /// SQLSTATE no_data_found, raised by join_shared_list() for an unknown token.
 const String _listNotFound = 'P0002';
 
+/// SQLSTATE unique_violation.
+const String _uniqueViolation = '23505';
+
 class SupabaseSharedListGateway implements SharedListGateway {
   CustomList _fromRow(Map<String, dynamic> row) {
     final currentUserId = supabase.auth.currentUser?.id;
@@ -48,13 +51,21 @@ class SupabaseSharedListGateway implements SharedListGateway {
     // row-level security policy" even though owner_id matches auth.uid().
     // A plain insert followed by a separate select (new statement, row
     // already committed) sidesteps it.
-    await supabase.from(_table).insert({
-      'id': list.id,
-      'owner_id': userId,
+    final content = {
       'name': list.name,
       'hymns_ids': list.hymnsIds,
       'archived_hymns_ids': list.archivedHymnsIds,
-    });
+    };
+    try {
+      await supabase
+          .from(_table)
+          .insert({'id': list.id, 'owner_id': userId, ...content});
+    } on PostgrestException catch (e) {
+      if (e.code != _uniqueViolation) rethrow;
+      // An earlier attempt inserted the row but failed before reading it back.
+      // The list may have been edited locally since, so send it again.
+      await supabase.from(_table).update(content).eq('id', list.id);
+    }
     final row = await supabase.from(_table).select().eq('id', list.id).single();
     return _fromRow(row);
   }
