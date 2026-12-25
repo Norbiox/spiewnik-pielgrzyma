@@ -38,7 +38,7 @@ class _CustomListWidgetState extends State<CustomListWidget>
     final list = provider.getList(widget.listId);
     if (!list.isShared) return;
 
-    unawaited(provider.refreshSharedLists());
+    _refresh();
     _subscription = GetIt.I<SharedListGateway>().subscribe(
       widget.listId,
       onChange: (remote) {
@@ -56,10 +56,15 @@ class _CustomListWidgetState extends State<CustomListWidget>
     );
   }
 
+  /// Best effort: on failure the local copies stay as they are.
+  void _refresh() => unawaited(GetIt.I<CustomListProvider>()
+      .refreshSharedLists()
+      .catchError((Object e) => debugPrint('refreshSharedLists failed: $e')));
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      unawaited(GetIt.I<CustomListProvider>().refreshSharedLists());
+      _refresh();
     }
   }
 
