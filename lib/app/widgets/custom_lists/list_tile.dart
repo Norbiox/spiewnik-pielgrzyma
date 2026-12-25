@@ -21,7 +21,7 @@ class CustomListTileWidget extends StatelessWidget {
       key: ValueKey(list.id),
       confirmDismiss: (direction) async {
         if (!list.isShared) return true;
-        return await _confirmSharedRemoval(context, list) ?? false;
+        return _removeShared(context, list);
       },
       onDismissed: (direction) => _archiveList(context, list),
       child: ListTile(
@@ -33,7 +33,9 @@ class CustomListTileWidget extends StatelessWidget {
     );
   }
 
-  Future<bool?> _confirmSharedRemoval(BuildContext context, CustomList list) {
+  /// Asks, then removes the list on the server. Returns whether it succeeded,
+  /// so that the tile slides back when it did not.
+  Future<bool> _removeShared(BuildContext context, CustomList list) async {
     final provider = GetIt.I<CustomListProvider>();
     final messenger = ScaffoldMessenger.of(context);
     final message = list.isOwner
@@ -41,7 +43,7 @@ class CustomListTileWidget extends StatelessWidget {
             'którzy z niej korzystają. Kontynuować?'
         : 'Czy chcesz opuścić współdzieloną listę „${list.name}”? Zniknie tylko u Ciebie.';
 
-    return showDialog<bool>(
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         content: Text(message),
@@ -51,25 +53,27 @@ class CustomListTileWidget extends StatelessWidget {
             child: const Text('Nie'),
           ),
           FilledButton(
-            onPressed: () async {
-              Navigator.pop(context, true);
-              try {
-                if (list.isOwner) {
-                  await provider.deleteSharedList(list);
-                } else {
-                  await provider.leaveSharedList(list);
-                }
-              } catch (_) {
-                messenger.showSnackBar(const SnackBar(
-                  content: Text('Nie udało się. Sprawdź połączenie.'),
-                ));
-              }
-            },
+            onPressed: () => Navigator.pop(context, true),
             child: const Text('Tak'),
           ),
         ],
       ),
     );
+    if (confirmed != true) return false;
+
+    try {
+      if (list.isOwner) {
+        await provider.deleteSharedList(list);
+      } else {
+        await provider.leaveSharedList(list);
+      }
+      return true;
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(
+        content: Text('Nie udało się. Sprawdź połączenie.'),
+      ));
+      return false;
+    }
   }
 
   Future<void> _archiveList(BuildContext context, CustomList list) async {
