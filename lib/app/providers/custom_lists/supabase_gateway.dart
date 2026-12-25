@@ -5,6 +5,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 const String _table = 'shared_lists';
 
+/// SQLSTATE no_data_found, raised by join_shared_list() for an unknown token.
+const String _listNotFound = 'P0002';
+
 class SupabaseSharedListGateway implements SharedListGateway {
   CustomList _fromRow(Map<String, dynamic> row) {
     final currentUserId = supabase.auth.currentUser?.id;
@@ -103,11 +106,16 @@ class SupabaseSharedListGateway implements SharedListGateway {
   }
 
   @override
-  Future<String> join(String token) async {
+  Future<String?> join(String token) async {
     await ensureSignedIn();
-    final id =
-        await supabase.rpc('join_shared_list', params: {'p_token': token});
-    return id as String;
+    try {
+      final id =
+          await supabase.rpc('join_shared_list', params: {'p_token': token});
+      return id as String;
+    } on PostgrestException catch (e) {
+      if (e.code == _listNotFound) return null;
+      rethrow;
+    }
   }
 
   @override

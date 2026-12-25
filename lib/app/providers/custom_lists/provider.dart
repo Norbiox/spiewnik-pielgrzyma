@@ -144,17 +144,14 @@ class CustomListProvider with ChangeNotifier {
   /// Usually it is genuinely deleted. But this device may instead have lost the
   /// anonymous account that held its membership, and the stored token is enough
   /// to get back in — as a member, not as the owner. Returns null when the list
-  /// really is gone.
+  /// really is gone, and throws on any other failure so that the caller keeps
+  /// the local copy: it holds the only token to the list.
   Future<CustomList?> _rejoin(
       CustomList local, SharedListGateway gateway) async {
     final token = local.shareToken;
     if (token == null) return null;
-    try {
-      await gateway.join(token);
-      return await gateway.fetch(local.id);
-    } catch (_) {
-      return null;
-    }
+    if (await gateway.join(token) == null) return null;
+    return gateway.fetch(local.id);
   }
 
   /// Uploads a private list so it can be shared. Returns it with its token and

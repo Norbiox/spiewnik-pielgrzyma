@@ -18,6 +18,9 @@ class FakeGateway implements SharedListGateway {
   /// When true, [update] throws instead of answering.
   bool failNetwork = false;
 
+  /// When true, [join] throws, e.g. offline or over the sign-in rate limit.
+  bool failJoin = false;
+
   /// Lists this user can no longer read, simulating a lost anonymous account.
   final Set<String> notAMember = {};
 
@@ -71,9 +74,10 @@ class FakeGateway implements SharedListGateway {
   Future<SharedListPreview?> preview(String token) async => null;
 
   @override
-  Future<String> join(String token) async {
+  Future<String?> join(String token) async {
+    if (failJoin) throw Exception('offline');
     final match = rows.values.where((l) => l.shareToken == token);
-    if (match.isEmpty) throw Exception('list_not_found');
+    if (match.isEmpty) return null;
     final row = match.first;
     // A device that lost its account comes back as a member, not the owner.
     row.isOwner = false;
@@ -202,6 +206,17 @@ void main() {
     expect(recovered.shareToken, 'token-1');
     // Edit rights are back; ownership is not.
     expect(recovered.isOwner, isFalse);
+  });
+
+  test('a failed re-join keeps the local copy', () async {
+    givenSharedList(hymnsIds: [1]);
+    gateway.notAMember.add('list-1');
+    gateway.failJoin = true;
+
+    await expectLater(provider.refreshSharedLists(), throwsException);
+
+    expect(provider.getList('list-1').hymnsIds, [1]);
+    expect(provider.getList('list-1').shareToken, 'token-1');
   });
 
   test('a readable list is refreshed from the server', () async {

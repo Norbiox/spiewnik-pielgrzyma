@@ -80,7 +80,7 @@ class _JoinListPageState extends State<JoinListPage> {
 
     try {
       final id = await gateway.join(widget.token);
-      final joined = await gateway.fetch(id);
+      final joined = id == null ? null : await gateway.fetch(id);
       if (joined == null) throw Exception('list_not_found');
       joined.shareToken = widget.token;
       provider.applyRemote(joined);

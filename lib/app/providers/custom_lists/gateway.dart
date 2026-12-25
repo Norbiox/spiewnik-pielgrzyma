@@ -35,8 +35,9 @@ abstract class SharedListGateway {
 
   Future<SharedListPreview?> preview(String token);
 
-  /// Joins by token and returns the list id.
-  Future<String> join(String token);
+  /// Joins by token and returns the list id, or null when the list no longer
+  /// exists. Any other failure throws.
+  Future<String?> join(String token);
 
   SharedListSubscription subscribe(
     String id, {
