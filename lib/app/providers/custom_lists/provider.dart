@@ -98,8 +98,16 @@ class CustomListProvider with ChangeNotifier {
 
   /// Replaces the local copy with server state. Used by realtime and pull.
   void applyRemote(CustomList remote) {
-    saveCustomList(remote, prefs);
+    _saveUnlessStale(remote);
     notifyListeners();
+  }
+
+  /// Saves [list] unless a newer version is already stored. Responses and
+  /// realtime events can arrive out of order.
+  void _saveUnlessStale(CustomList list) {
+    final stored = getLists().where((l) => l.id == list.id).firstOrNull;
+    if (stored != null && stored.version > list.version) return;
+    saveCustomList(list, prefs);
   }
 
   /// Deletes a shared list for everyone. Owner only.
@@ -133,7 +141,7 @@ class CustomListProvider with ChangeNotifier {
         deleteCustomList(local, prefs);
       } else {
         fresh.shareToken = local.shareToken;
-        saveCustomList(fresh, prefs);
+        _saveUnlessStale(fresh);
       }
     }
     notifyListeners();
@@ -179,7 +187,7 @@ class CustomListProvider with ChangeNotifier {
     try {
       await _push(list, mutation, gateway);
     } catch (_) {
-      saveCustomList(before, prefs);
+      _saveUnlessStale(before);
       notifyListeners();
       rethrow;
     }
@@ -193,7 +201,7 @@ class CustomListProvider with ChangeNotifier {
       final newVersion = await gateway.update(candidate);
       if (newVersion != null) {
         candidate.version = newVersion;
-        saveCustomList(candidate, prefs);
+        _saveUnlessStale(candidate);
         notifyListeners();
         return;
       }

@@ -219,6 +219,31 @@ void main() {
     expect(provider.getList('list-1').shareToken, 'token-1');
   });
 
+  test('an older snapshot does not overwrite a newer local version', () async {
+    final list = givenSharedList(hymnsIds: [1]);
+    final stale = list.copy();
+    await provider.addHymn(list, hymn(2));
+
+    provider.applyRemote(stale);
+
+    expect(provider.getList('list-1').hymnsIds, [1, 2]);
+    expect(provider.getList('list-1').version, 2);
+  });
+
+  test('a rollback keeps a newer version that arrived in the meantime',
+      () async {
+    final list = givenSharedList(hymnsIds: [1]);
+    gateway.failNetwork = true;
+
+    final edit = provider.addHymn(list, hymn(2));
+    provider.applyRemote(gateway.rows['list-1']!.copy()
+      ..hymnsIds = [1, 9]
+      ..version = 5);
+    await expectLater(edit, throwsException);
+
+    expect(provider.getList('list-1').hymnsIds, [1, 9]);
+  });
+
   test('a readable list is refreshed from the server', () async {
     givenSharedList(hymnsIds: [1]);
     gateway.rows['list-1']!
