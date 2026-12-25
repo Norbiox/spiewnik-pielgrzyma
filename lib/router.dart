@@ -58,4 +58,9 @@ final GoRouter router = GoRouter(initialLocation: '/', routes: <RouteBase>[
       path: '/dolacz',
       builder: (BuildContext context, GoRouterState state) =>
           JoinListPage(token: state.uri.queryParameters['t'] ?? '')),
+  // Invite links point at web/dolacz.html, and Android passes that path as is.
+  GoRoute(
+      path: '/dolacz.html',
+      redirect: (BuildContext context, GoRouterState state) =>
+          state.uri.replace(path: '/dolacz').toString()),
 ]);
