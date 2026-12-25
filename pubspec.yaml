@@ -54,7 +54,7 @@ dependencies:
   encrypt: ^5.0.3
   flutter_dotenv: ^6.0.0
   syncfusion_localizations: ^33.2.6
-  flutter_localization: ^0.4.0
+  flutter_localization: ^1.0.0
   flutter_localizations:
     sdk: flutter
   intl: any
