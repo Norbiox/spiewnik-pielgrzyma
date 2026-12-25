@@ -11,6 +11,8 @@ Future<void> runListAction(
   try {
     await action();
   } catch (_) {
+    // Replace a success message that is no longer true.
+    messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
       const SnackBar(
         content: Text('Nie udało się zapisać zmiany. Sprawdź połączenie.'),
