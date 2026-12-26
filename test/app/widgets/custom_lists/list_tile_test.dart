@@ -38,4 +38,34 @@ void main() {
     expect(find.text('Nie udało się. Sprawdź połączenie.'), findsOneWidget);
     expect(find.text('Pielgrzymka').hitTestable(), findsOneWidget);
   });
+
+  for (final (role, list, label) in [
+    ('private', CustomList('a', 'Lista'), 'Archiwizuj'),
+    (
+      'owned shared',
+      CustomList('b', 'Lista', shareToken: 't', isOwner: true, version: 1),
+      'Usuń'
+    ),
+    (
+      'joined shared',
+      CustomList('c', 'Lista', shareToken: 't', version: 1),
+      'Opuść'
+    ),
+  ]) {
+    testWidgets('swiping a list says what will happen: $role', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: ListView(children: [
+        CustomListTileWidget(list: list),
+      ]))));
+
+      final gesture =
+          await tester.startGesture(tester.getCenter(find.text('Lista')));
+      await gesture.moveBy(const Offset(-50, 0));
+      await gesture.moveBy(const Offset(-50, 0));
+      await tester.pump();
+
+      expect(find.textContaining(label), findsOneWidget);
+    });
+  }
 }

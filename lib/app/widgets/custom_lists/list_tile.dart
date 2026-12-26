@@ -13,11 +13,15 @@ class CustomListTileWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final (icon, label) = switch (list) {
+      CustomList(isShared: false) => (Icons.archive_outlined, 'Archiwizuj'),
+      CustomList(isOwner: true) => (Icons.delete_outline, 'Usuń'),
+      _ => (Icons.logout, 'Opuść'),
+    };
+
     return Dismissible(
-      background:
-          slideRightBackground(Icons.archive_outlined, "Archiwizuj", context),
-      secondaryBackground:
-          slideLeftBackground(Icons.archive_outlined, "Archiwizuj", context),
+      background: slideRightBackground(icon, label, context),
+      secondaryBackground: slideLeftBackground(icon, label, context),
       key: ValueKey(list.id),
       confirmDismiss: (direction) async {
         if (!list.isShared) return true;
