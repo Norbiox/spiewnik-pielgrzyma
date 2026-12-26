@@ -60,17 +60,13 @@ class AboutPage extends StatelessWidget {
                   style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 16),
               Text(
-                  'Aplikacja nie zbiera żadnych danych osobowych użytkowników.',
-                  style: Theme.of(context).textTheme.bodyMedium),
-              const SizedBox(height: 16),
-              Text(
-                  'Twórca aplikacji zastrzega sobie prawo do zbierania anonimowych danych dotyczących użytkowania aplikacji w celach statystycznych. Dane te nie są udostępniane żadnym podmiotom trzecim i są anonimowe.',
+                  'Aplikacja nie wymaga podawania danych osobowych. Ulubione, ustawienia i prywatne listy pozostają na urządzeniu. Współdzielone listy są zapisywane na serwerze, a każdy, kto ma link do listy, może ją zobaczyć i edytować.',
                   style: Theme.of(context).textTheme.bodyMedium),
               const SizedBox(height: 16),
               Linkify(
                 onOpen: _launchUrl,
                 text:
-                    'Pełną politykę prywatności można znaleźć pod adresem https://norbiox.github.io/spiewnik-pielgrzyma/polityka_prywatnosci/',
+                    'Pełną politykę prywatności można znaleźć pod adresem https://spiewnikpielgrzyma.norbertchmiel.pl/polityka_prywatnosci.html',
                 style: Theme.of(context).textTheme.bodyMedium,
                 linkStyle: const TextStyle(color: Colors.blue),
                 options: const LinkifyOptions(humanize: false),
