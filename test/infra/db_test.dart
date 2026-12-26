@@ -87,6 +87,23 @@ void main() {
     });
   });
 
+  test('archiving and restoring a list keeps its archived hymns', () {
+    final list =
+        CustomList('abc', 'My List', hymnsIds: [1], archivedHymnsIds: [2, 3]);
+    saveCustomList(list, prefs);
+
+    archiveCustomList(list, prefs);
+    final archived = loadArchivedCustomLists(prefs).single;
+    expect(archived.archivedHymnsIds, [2, 3]);
+
+    restoreCustomList(archived, prefs);
+    final restored = loadCustomLists(prefs).single;
+    expect(restored.hymnsIds, [1]);
+    expect(restored.archivedHymnsIds, [2, 3]);
+    expect(prefs.getKeys().where((k) => k.startsWith('archivedCustomList:')),
+        isEmpty);
+  });
+
   group('shared list metadata', () {
     test('round-trips token, ownership and version', () {
       final list = CustomList('id-1', 'Shared',
