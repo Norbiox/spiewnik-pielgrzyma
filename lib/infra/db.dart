@@ -125,6 +125,8 @@ void updateCustomListsOrder(List<CustomList> lists, SharedPreferences prefs) {
 
 const String archivedCustomListsKey = 'archivedCustomLists';
 const String archivedCustomListHymnsIdsKey = 'archivedCustomList:hymnsIds:';
+const String archivedCustomListArchivedHymnsIdsKey =
+    'archivedCustomList:archivedHymnsIds:';
 const String archivedCustomListNameKey = 'archivedCustomList:name:';
 
 List<CustomList> loadArchivedCustomLists(SharedPreferences prefs) {
@@ -135,8 +137,13 @@ List<CustomList> loadArchivedCustomLists(SharedPreferences prefs) {
         (prefs.getStringList('$archivedCustomListHymnsIdsKey$id') ?? [])
             .map((e) => int.parse(e))
             .toList();
+    final List<int> archivedHymnsIds =
+        (prefs.getStringList('$archivedCustomListArchivedHymnsIdsKey$id') ?? [])
+            .map((e) => int.parse(e))
+            .toList();
     final String name = prefs.getString('$archivedCustomListNameKey$id') ?? '';
-    lists.add(CustomList(id, name, hymnsIds: hymnsIds));
+    lists.add(CustomList(id, name,
+        hymnsIds: hymnsIds, archivedHymnsIds: archivedHymnsIds));
   }
   return lists;
 }
@@ -146,6 +153,8 @@ void archiveCustomList(CustomList list, SharedPreferences prefs) {
   prefs.setString('$archivedCustomListNameKey${list.id}', list.name);
   prefs.setStringList('$archivedCustomListHymnsIdsKey${list.id}',
       list.hymnsIds.map((e) => e.toString()).toList());
+  prefs.setStringList('$archivedCustomListArchivedHymnsIdsKey${list.id}',
+      list.archivedHymnsIds.map((e) => e.toString()).toList());
   final archivedIds = prefs.getStringList(archivedCustomListsKey) ?? [];
   if (!archivedIds.contains(list.id)) {
     prefs.setStringList(archivedCustomListsKey, [list.id, ...archivedIds]);
@@ -159,12 +168,15 @@ void restoreCustomList(CustomList list, SharedPreferences prefs) {
   prefs.setString('$customListNameKey${list.id}', list.name);
   prefs.setStringList('$customListHymnsIdsKey${list.id}',
       list.hymnsIds.map((e) => e.toString()).toList());
+  prefs.setStringList('$customListArchivedHymnsIdsKey${list.id}',
+      list.archivedHymnsIds.map((e) => e.toString()).toList());
   final activeIds = prefs.getStringList(customListsKey) ?? [];
   prefs.setStringList(
       customListsKey, [list.id, ...activeIds.where((id) => id != list.id)]);
   // Remove from archived keys
   prefs.remove('$archivedCustomListNameKey${list.id}');
   prefs.remove('$archivedCustomListHymnsIdsKey${list.id}');
+  prefs.remove('$archivedCustomListArchivedHymnsIdsKey${list.id}');
   prefs.setStringList(
       archivedCustomListsKey,
       (prefs.getStringList(archivedCustomListsKey) ?? [])
