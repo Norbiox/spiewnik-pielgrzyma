@@ -36,7 +36,7 @@ class CustomListPage extends WatchingWidget {
               if (list.isShared)
                 const Padding(
                   padding: EdgeInsets.only(right: 8.0),
-                  child: Icon(Icons.share, size: 18),
+                  child: Icon(Icons.group, size: 18),
                 ),
               Expanded(
                 child: TextField(

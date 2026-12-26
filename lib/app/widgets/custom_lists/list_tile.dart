@@ -31,7 +31,7 @@ class CustomListTileWidget extends StatelessWidget {
       child: ListTile(
         title: Text(list.name),
         subtitle: Text("pieśni: ${list.hymnsIds.length.toString()}"),
-        trailing: list.isShared ? const Icon(Icons.share, size: 18) : null,
+        trailing: list.isShared ? const Icon(Icons.group, size: 18) : null,
         onTap: () => context.push('/custom-lists/${list.id}'),
       ),
     );
