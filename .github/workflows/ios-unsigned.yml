@@ -12,7 +12,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -43,7 +43,7 @@ jobs:
           zip -r spiewnik-pielgrzyma.ipa Payload
 
       - name: Upload .ipa artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: spiewnik-pielgrzyma-ipa
           path: build/ios/iphoneos/spiewnik-pielgrzyma.ipa

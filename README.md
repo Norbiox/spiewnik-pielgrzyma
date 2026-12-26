@@ -6,7 +6,7 @@ Aplikacja do przeglądania i wyświetlania pieśni chrześcijańskich ze Śpiewn
 
 ### Prerequisites
 
-- **Flutter 3.35.6** (check `.flutter-version` for the required version)
+- **Flutter 3.41.6** (the version used by CI, see `.github/workflows/`)
   - Install from [flutter.dev](https://flutter.dev/docs/get-started/install)
   - Or use FVM: `fvm install` (after installing FVM)
 - **Android SDK** (installed with Flutter)
@@ -22,8 +22,8 @@ Aplikacja do przeglądania i wyświetlania pieśni chrześcijańskich ze Śpiewn
    ```
 
 2. **Set up Flutter**
-   - If using FVM: `fvm use` (auto-selects version from `.flutter-version`)
-   - Otherwise, ensure Flutter 3.35.6 is installed: `flutter --version`
+   - If using FVM: `fvm use 3.41.6`
+   - Otherwise, ensure Flutter 3.41.6 is installed: `flutter --version`
 
 3. **Install dependencies**
    ```bash
@@ -34,7 +34,7 @@ Aplikacja do przeglądania i wyświetlania pieśni chrześcijańskich ze Śpiewn
    ```bash
    cp .env.example .env
    ```
-   Edit `.env` and fill in `PDF_ENCRYPTION_KEY` (get from project owner)
+   Edit `.env` and fill in `PDF_ENCRYPTION_KEY` (from the project owner's password manager)
 
 5. **Launch Android emulator**
    ```bash
@@ -65,7 +65,7 @@ See [CLAUDE.md](CLAUDE.md) for detailed architecture documentation, state manage
 
 The app requires a `.env` file (copy from `.env.example`):
 
-- `PDF_ENCRYPTION_KEY` - Secret key for PDF encryption (ask project owner or check GitHub Actions secrets)
+- `PDF_ENCRYPTION_KEY` - Secret key for PDF encryption (kept in the project owner's password manager; GitHub Actions secrets cannot be read back)
 - `PDF_LINK_BASE` - Base URL for PDF downloads (default: `https://spiewnikpielgrzyma.norbertchmiel.pl/note_files/`)
 
 The `.env` file is git-ignored and should NOT be committed.
@@ -103,9 +103,21 @@ Version is derived from the git tag name (e.g., `v1.3.0` → `1.3.0`). The Andro
 
 ### Disaster Recovery
 
-If your development machine fails:
-1. Clone the repository again
-2. Follow steps 2-4 above
-3. All dependencies and configuration will be restored from git
+Releases do not depend on a development machine: GitHub Actions builds, signs and deploys using the repository secrets. Run "Build & Release" from the GitHub UI.
 
-All project code is version-controlled in git. The only non-recoverable item is `PDF_ENCRYPTION_KEY` (a secret) — store it in a password manager or ask the project owner for recovery.
+Git does not contain the items below, and GitHub Actions secrets cannot be read back. Keep a copy of the first three outside the development machine:
+
+| Item | Needed for | If lost |
+|---|---|---|
+| `.env` (`PDF_ENCRYPTION_KEY`) | Decrypting the hosted PDFs | Existing PDFs cannot be decrypted; re-encrypt the originals with a new key |
+| `android/app/upload-keystore.jks` and `android/key.properties` | Signing Android releases locally, restoring the CI secrets | Request an upload key reset in Play Console |
+| PDF files | Serving sheet music from `PDF_LINK_BASE` | Not in this repository; restore from a backup |
+| SSH key that decrypts `fnox.toml` | Deploying the search worker, regenerating embeddings | Create new credentials (see below) |
+
+To restore a development machine:
+
+1. Add a new SSH key to GitHub.
+2. Follow the [Getting Started](#getting-started) steps, but restore `.env` from the password manager.
+3. Restore `android/app/upload-keystore.jks` and `android/key.properties` if you need local release builds.
+4. Run `mise install` to get the search worker tools.
+5. If the old SSH key is lost, put the new public key in `recipients` in `fnox.toml`. Then create new credentials in the provider dashboards and save them with `fnox set`.
