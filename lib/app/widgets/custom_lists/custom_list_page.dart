@@ -1,10 +1,10 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:spiewnik_pielgrzyma/app/providers/custom_lists/provider.dart';
 import 'package:spiewnik_pielgrzyma/app/providers/hymns/provider.dart';
 import 'package:spiewnik_pielgrzyma/app/widgets/custom_lists/custom_list.dart';
 import 'package:spiewnik_pielgrzyma/app/widgets/custom_lists/search_hymn.dart';
+import 'package:spiewnik_pielgrzyma/app/widgets/custom_lists/share_button.dart';
 import 'package:spiewnik_pielgrzyma/app/widgets/utils/list_action.dart';
 import 'package:spiewnik_pielgrzyma/models/custom_list.dart';
 import 'package:watch_it/watch_it.dart';
@@ -53,11 +53,7 @@ class CustomListPage extends WatchingWidget {
               ),
             ]),
             actions: [
-              IconButton(
-                icon: const Icon(Icons.share),
-                tooltip: 'Udostępnij listę',
-                onPressed: () => _share(context, list),
-              ),
+              ShareListButton(list: list),
             ],
           ),
           body: Column(children: [
@@ -99,46 +95,5 @@ class CustomListPage extends WatchingWidget {
   static Stream<List<ConnectivityResult>> _connectivity() async* {
     yield await Connectivity().checkConnectivity();
     yield* Connectivity().onConnectivityChanged;
-  }
-
-  static const String _shareBase =
-      'https://spiewnikpielgrzyma.norbertchmiel.pl/dolacz.html';
-
-  Future<void> _share(BuildContext context, CustomList list) async {
-    final messenger = ScaffoldMessenger.of(context);
-    if (!list.isShared) {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          content: const Text(
-              'Gdy zaczniesz udostępniać listę innym, każdy posiadacz linku '
-              'będzie mógł ją edytować. Kontynuować?'),
-          actions: [
-            FilledButton.tonal(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Nie'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Tak'),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true) return;
-    }
-    try {
-      final shared = await provider.shareList(list);
-      await SharePlus.instance.share(ShareParams(
-        text: '$_shareBase?t=${shared.shareToken}',
-      ));
-    } catch (e) {
-      debugPrint('shareList failed: $e');
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Nie udało się udostępnić listy. Sprawdź połączenie.'),
-        ),
-      );
-    }
   }
 }
