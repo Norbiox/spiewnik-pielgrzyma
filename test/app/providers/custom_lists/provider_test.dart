@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spiewnik_pielgrzyma/app/providers/custom_lists/provider.dart';
+import 'package:spiewnik_pielgrzyma/models/custom_list.dart';
 
 void main() {
   late SharedPreferences prefs;
@@ -50,5 +51,46 @@ void main() {
 
   test('getArchivedLists returns empty when none archived', () {
     expect(provider.getArchivedLists(), isEmpty);
+  });
+
+  test('duplicating a shared list creates an independent private list', () {
+    final original = CustomList('list-1', 'Pielgrzymka',
+        hymnsIds: [2, 1],
+        archivedHymnsIds: [3],
+        shareToken: 'token-1',
+        isOwner: true,
+        version: 4);
+    provider.save(original);
+
+    provider.duplicateList(original);
+
+    final copy = provider.getLists().firstWhere((l) => l.id != 'list-1');
+    expect(copy.name, 'Pielgrzymka (kopia)');
+    expect(copy.hymnsIds, [2, 1]);
+    expect(copy.archivedHymnsIds, [3]);
+    expect(copy.isShared, isFalse);
+    expect(copy.isOwner, isFalse);
+    expect(copy.version, 0);
+
+    provider.deleteList(original);
+    expect(provider.getLists().single.hymnsIds, [2, 1]);
+  });
+
+  test('duplicating a list again gives every copy its own name', () {
+    final original = CustomList('list-1', 'Pielgrzymka');
+    provider.save(original);
+
+    provider.duplicateList(original);
+    provider.duplicateList(original);
+    provider.duplicateList(original);
+
+    expect(
+        provider.getLists().map((l) => l.name),
+        unorderedEquals([
+          'Pielgrzymka',
+          'Pielgrzymka (kopia)',
+          'Pielgrzymka (kopia 2)',
+          'Pielgrzymka (kopia 3)',
+        ]));
   });
 }

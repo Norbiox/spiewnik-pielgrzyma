@@ -32,6 +32,20 @@ class CustomListProvider with ChangeNotifier {
     save(list);
   }
 
+  /// Saves an independent private copy of [list], which may be a shared one.
+  CustomList duplicateList(CustomList list) {
+    final names = getLists().map((l) => l.name).toSet();
+    var name = '${list.name} (kopia)';
+    for (var i = 2; names.contains(name); i++) {
+      name = '${list.name} (kopia $i)';
+    }
+    final copy = CustomList(const Uuid().v4(), name,
+        hymnsIds: [...list.hymnsIds],
+        archivedHymnsIds: [...list.archivedHymnsIds]);
+    save(copy);
+    return copy;
+  }
+
   void deleteList(CustomList list) {
     deleteCustomList(list, prefs);
     notifyListeners();

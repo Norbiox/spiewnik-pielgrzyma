@@ -117,7 +117,8 @@ void main() {
     });
   });
 
-  testWidgets('a shared list opened offline cannot be edited', (tester) async {
+  testWidgets('a shared list opened offline can be duplicated but not edited',
+      (tester) async {
     // The device reports "offline" when asked, but never emits a change event.
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
@@ -155,5 +156,14 @@ void main() {
         .widgetList<Dismissible>(find.byType(Dismissible))
         .map((d) => d.direction);
     expect(directions, [DismissDirection.none, DismissDirection.none]);
+
+    // A copy is private and local, so making one needs no connection.
+    await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Duplikuj'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Utworzono listę „Pielgrzymka (kopia)”'), findsOneWidget);
+    expect(provider.getLists().where((l) => !l.isShared), hasLength(1));
   });
 }

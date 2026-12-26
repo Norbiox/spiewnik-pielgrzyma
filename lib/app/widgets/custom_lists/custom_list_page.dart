@@ -54,6 +54,15 @@ class CustomListPage extends WatchingWidget {
             ]),
             actions: [
               ShareListButton(list: list),
+              PopupMenuButton<VoidCallback>(
+                onSelected: (action) => action(),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: () => _duplicate(context, list),
+                    child: const Text('Duplikuj'),
+                  ),
+                ],
+              ),
             ],
           ),
           body: Column(children: [
@@ -88,6 +97,13 @@ class CustomListPage extends WatchingWidget {
                 ),
         );
       },
+    );
+  }
+
+  void _duplicate(BuildContext context, CustomList list) {
+    final copy = provider.duplicateList(list);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Utworzono listę „${copy.name}”')),
     );
   }
 
